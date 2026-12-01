@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Notion Connector",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Capture Notion tasks and journal notes from the browser.",
   "action": {
     "default_title": "Notion Connector"
@@ -11,5 +11,14 @@
     "type": "module"
   },
   "permissions": ["storage"],
-  "host_permissions": ["https://api.notion.com/*"]
+  "host_permissions": [
+    "https://api.notion.com/*",
+    "https://www.notion.so/*",
+    "https://*.amazonaws.com/*",
+    "https://*.notion-static.com/*",
+    "https://*.notionusercontent.com/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; img-src 'self' data: blob: https:;"
+  }
 }

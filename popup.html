@@ -1,147 +1,426 @@
 <!doctype html>
-<html lang="en">
+<html lang="pl">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Notion Connector</title>
+    <title>Moje Centrum Skuteczności</title>
     <link rel="stylesheet" href="popup.css" />
   </head>
-  <body>
+  <body class="tab-mode">
     <main class="app">
-      <header class="topbar">
-        <div>
-          <h1>Notion Quick Capture</h1>
-          <p class="subtitle">Capture tasks and notes in seconds.</p>
-        </div>
-        <div class="topbar-actions">
-          <button id="openSettingsBtn" class="chip-btn" type="button">Settings</button>
-        </div>
+      <header class="page-header">
+        <h1 id="dbTitle">Moje Centrum Skuteczności</h1>
+        <button id="openSettingsBtn" class="ghost-icon-btn" type="button" aria-label="Settings" title="Settings">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M6.4 2.2h3.2l.35 1.5c.42.16.8.4 1.14.68l1.52-.5 1.6 2.77-1.2 1.05c.06.3.1.6.1.93s-.04.63-.1.93l1.2 1.05-1.6 2.77-1.52-.5a4.7 4.7 0 0 1-1.14.68l-.35 1.5H6.4l-.35-1.5a4.7 4.7 0 0 1-1.14-.68l-1.52.5-1.6-2.77 1.2-1.05A4.6 4.6 0 0 1 2.9 8c0-.33.04-.63.1-.93l-1.2-1.05 1.6-2.77 1.52.5c.34-.28.72-.52 1.14-.68l.35-1.5Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
+            <circle cx="8" cy="8" r="1.85" fill="none" stroke="currentColor" stroke-width="1.2" />
+          </svg>
+        </button>
       </header>
 
-      <nav id="viewTabs" class="view-tabs" aria-label="Main views">
-        <button id="tasksTabBtn" class="tab-btn is-active" type="button" data-view="tasks">Tasks</button>
-        <button id="notesTabBtn" class="tab-btn" type="button" data-view="notes">Notes</button>
-      </nav>
+      <div id="dashboard" class="dashboard">
+        <aside class="dash-left">
+          <div class="quick-actions">
+            <button id="newTaskActionBtn" class="notion-btn" type="button">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3.2h6.2L12.8 6v6.8H4V3.2Z" fill="none" stroke="currentColor" stroke-width="1.3" /><path d="M10.1 3.3V6h2.6" fill="none" stroke="currentColor" stroke-width="1.3" /></svg>
+              Nowe Zadanie
+            </button>
+            <button id="newNoteActionBtn" class="notion-btn" type="button">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3.2h6.2L12.8 6v6.8H4V3.2Z" fill="none" stroke="currentColor" stroke-width="1.3" /><path d="M10.1 3.3V6h2.6M5.5 9h5M5.5 11.2h3.4" fill="none" stroke="currentColor" stroke-width="1.3" /></svg>
+              Nowa Notatka
+            </button>
+            <button class="notion-btn mock-action" type="button" data-open="projectsToggle">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.8 4.2h4.2l1 1.4h5.2v6.2H2.8V4.2Z" fill="none" stroke="currentColor" stroke-width="1.3" /></svg>
+              Nowy Projekt
+            </button>
+            <button class="notion-btn mock-action" type="button" data-open="resourcesToggle">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.2 13.2V3.4h5.2l2.4 2.4v7.4H4.2Z" fill="none" stroke="currentColor" stroke-width="1.3" /><path d="M5.6 7.2h4.8M5.6 9.4h3.2" fill="none" stroke="currentColor" stroke-width="1.3" /></svg>
+              Nowe do przeczytania
+            </button>
+            <button id="newDailyActionBtn" class="notion-btn" type="button">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.4" y="3.2" width="11.2" height="10" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.3" /><path d="M2.4 6h11.2M5.2 2.4v2.2M10.8 2.4v2.2" fill="none" stroke="currentColor" stroke-width="1.3" /></svg>
+              Nowy wpis dzienny
+            </button>
+          </div>
 
-      <section id="taskPanel" class="task-form">
-        <section class="today-section">
-          <div class="today-header">
-            <h2>Tasks</h2>
-            <div class="tasks-controls">
-              <select id="tasksFilter" class="tasks-filter" aria-label="Filter tasks">
-                <option value="today">Today</option>
-                <option value="yesterday">Yesterday</option>
-                <option value="this_week">This week</option>
-                <option value="last_week">Last week</option>
-                <option value="all">All</option>
-              </select>
-              <select id="sectionFilter" class="tasks-filter wide-filter" aria-label="Filter by section day">
-                <option value="">All sections</option>
-              </select>
-              <div id="statusFilterDropdown" class="multi-dropdown wide-filter">
-                <button
-                  id="statusFilterBtn"
-                  class="multi-dropdown-btn"
-                  type="button"
-                  aria-haspopup="true"
-                  aria-expanded="false"
-                >
-                  All statuses
-                </button>
-                <div id="statusFilterMenu" class="multi-dropdown-menu hidden" role="menu"></div>
-              </div>
-              <select id="paraFilter" class="tasks-filter wide-filter" aria-label="Filter by PARA">
-                <option value="">All PARA</option>
-              </select>
-              <select id="tasksSort" class="tasks-filter wide-filter" aria-label="Sort tasks">
-                <option value="section_asc" selected>Day section (A-Z)</option>
-                <option value="do_on_asc">Do on (earliest first)</option>
-                <option value="do_on_desc">Do on (latest first)</option>
-                <option value="para_asc">PARA (A-Z)</option>
-                <option value="status_asc">Status (A-Z)</option>
-              </select>
-              <button id="refreshTodayBtn" class="chip-btn" type="button">Refresh</button>
+          <section class="priority-block">
+            <h2 class="priority-heading">
+              <span class="priority-dot" aria-hidden="true"></span>
+              Priorytety na ten tydzień
+            </h2>
+            <label class="todo-row"><input type="checkbox" /> 3 treningi (+ poranne spacery)</label>
+            <label class="todo-row"><input type="checkbox" /> Ustalenie RACI pomiędzy PO/PM/SM</label>
+            <label class="todo-row"><input type="checkbox" /> Wypracowanie podmiotowości</label>
+          </section>
+
+          <section class="review-block">
+            <div class="review-head">
+              <h2>
+                <svg class="review-icon weekly" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3.2h6.2L12.8 6v6.8H4V3.2Z" fill="none" stroke="currentColor" stroke-width="1.3" /><path d="M10.1 3.3V6h2.6" fill="none" stroke="currentColor" stroke-width="1.3" /></svg>
+                Przegląd tygodniowy
+              </h2>
+              <button class="new-btn mock-action" type="button" data-toast="Nowa strona przeglądu — podłączymy później.">New</button>
             </div>
-          </div>
-          <p id="todayCaption" class="hint">Loading tasks...</p>
-          <p id="todayEmpty" class="hint hidden">No tasks for the selected filter.</p>
-          <div class="today-table-wrap">
-            <table class="today-table">
-              <thead>
-                <tr>
-                  <th>Day section</th>
-                  <th>Title</th>
-                  <th>PARA</th>
-                  <th>Status</th>
-                  <th>Do on</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody id="todayTasksBody"></tbody>
-            </table>
-          </div>
+            <p id="weeklyReviewEmpty" class="hint hidden">Set weekly review DB ID in Settings to load items.</p>
+            <ul id="weeklyReviewList" class="page-list"></ul>
+            <button class="notion-btn mock-action" type="button" data-toast="Reset przeglądu tygodniowego — mock.">Resetuj przegląd tygodniowy</button>
+          </section>
+
+          <section class="review-block">
+            <div class="review-head">
+              <h2>
+                <svg class="review-icon quarterly" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3.2h6.2L12.8 6v6.8H4V3.2Z" fill="none" stroke="currentColor" stroke-width="1.3" /><path d="M10.1 3.3V6h2.6" fill="none" stroke="currentColor" stroke-width="1.3" /></svg>
+                Przegląd kwartalny
+              </h2>
+              <button class="new-btn mock-action" type="button" data-toast="Przegląd kwartalny — podłączymy później.">New</button>
+            </div>
+            <p id="quarterlyReviewEmpty" class="hint hidden">Set quarterly review ID in Settings to load items.</p>
+            <ul id="quarterlyReviewList" class="page-list"></ul>
+            <div class="review-actions">
+              <button class="notion-btn mock-action" type="button" data-toast="Reset podsumowania kwartalnego — mock.">Resetuj podsumowanie kwartalne</button>
+              <button class="notion-btn mock-action" type="button" data-toast="Start przeglądu kwartalnego — mock.">Rozpocznij przegląd kwartalny</button>
+            </div>
+          </section>
+        </aside>
+
+        <section class="dash-right">
+          <section id="dailyPagesToggle" class="toggle-block">
+            <button type="button" class="toggle-summary" aria-expanded="false">Daily Pages</button>
+            <div class="toggle-body hidden">
+              <div id="noteFilters" class="filter-row">
+                <nav id="noteViewTabs" class="view-tabs" aria-label="Note views">
+                  <button class="view-tab is-active" type="button" data-filter="all">All</button>
+                  <button class="view-tab" type="button" data-filter="today">Today</button>
+                  <button class="view-tab" type="button" data-filter="yesterday">Yesterday</button>
+                  <button class="view-tab" type="button" data-filter="this_week">This Week</button>
+                  <button class="view-tab" type="button" data-filter="last_week">Last Week</button>
+                </nav>
+                <select id="notesFilter" class="hidden" aria-hidden="true">
+                  <option value="all" selected>All</option>
+                  <option value="today">Today</option>
+                  <option value="yesterday">Yesterday</option>
+                  <option value="this_week">This week</option>
+                  <option value="last_week">Last week</option>
+                </select>
+                <select id="notesParaFilter" class="filter-chip" aria-label="Filter notes by PARA">
+                  <option value="">PARA</option>
+                </select>
+                <button id="refreshNotesBtn" class="ghost-icon-btn" type="button" aria-label="Refresh notes" title="Refresh">
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M13.2 8a5.2 5.2 0 1 1-1.3-3.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+                    <path d="M13.3 2.8v3.2H10" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+                <button id="newNoteBtn" class="new-btn" type="button">New</button>
+              </div>
+              <section id="notesListSection">
+                <p id="notesCaption" class="hint"></p>
+                <p id="notesEmpty" class="hint hidden">No notes in this view.</p>
+                <div class="today-table-wrap">
+                  <table class="today-table notes-table">
+                    <thead>
+                      <tr>
+                        <th><span class="th-aa" aria-hidden="true">Aa</span> Name</th>
+                        <th>
+                          <svg class="th-icon" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.2" /><circle cx="7" cy="7" r="1.7" fill="currentColor" /></svg>
+                          Status
+                        </th>
+                        <th>
+                          <svg class="th-icon" viewBox="0 0 14 14" aria-hidden="true"><rect x="1.6" y="2.6" width="10.8" height="9.6" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.2" /><path d="M1.6 5.4h10.8M4.2 1.7v2.2M9.8 1.7v2.2" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" /></svg>
+                          Date Created
+                        </th>
+                        <th>
+                          <svg class="th-icon" viewBox="0 0 14 14" aria-hidden="true"><path d="M8.2 3.4 11.6 7 8.2 10.6M2.4 7h9" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                          PARA
+                        </th>
+                        <th class="th-actions"><span class="sr-only">Actions</span></th>
+                      </tr>
+                    </thead>
+                    <tbody id="notesBody"></tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+          </section>
+
+          <section id="tasksToggle" class="toggle-block is-gray">
+            <button type="button" class="toggle-summary" aria-expanded="false">Zadania</button>
+            <div class="toggle-body hidden">
+              <div id="workspaceChrome">
+                <div class="views-row">
+                  <nav id="taskViewTabs" class="view-tabs" aria-label="Task views">
+                    <button class="view-tab is-active" type="button" data-filter="today">
+                      <svg viewBox="0 0 14 14" aria-hidden="true"><rect x="1.6" y="2.6" width="10.8" height="9.6" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.2" /><path d="M1.6 5.4h10.8M4.2 1.7v2.2M9.8 1.7v2.2" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" /></svg>
+                      Today
+                    </button>
+                    <button class="view-tab" type="button" data-filter="this_week">This Week</button>
+                    <button class="view-tab" type="button" data-filter="yesterday">Yesterday</button>
+                    <button class="view-tab" type="button" data-filter="last_week">Last Week</button>
+                    <button class="view-tab" type="button" data-filter="all">All</button>
+                  </nav>
+                  <div class="views-actions">
+                    <button id="refreshBtn" class="ghost-icon-btn" type="button" aria-label="Refresh" title="Refresh">
+                      <svg viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M13.2 8a5.2 5.2 0 1 1-1.3-3.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+                        <path d="M13.3 2.8v3.2H10" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </button>
+                    <button id="newItemBtn" class="new-btn" type="button">New</button>
+                  </div>
+                </div>
+                <div id="taskFilters" class="filter-row">
+                  <select id="tasksFilter" class="hidden" aria-hidden="true">
+                    <option value="today" selected>Today</option>
+                    <option value="yesterday">Yesterday</option>
+                    <option value="this_week">This week</option>
+                    <option value="last_week">Last week</option>
+                    <option value="all">All</option>
+                  </select>
+                  <select id="sectionFilter" class="filter-chip" aria-label="Filter by section day">
+                    <option value="">Sekcja dnia</option>
+                  </select>
+                  <div id="statusFilterDropdown" class="multi-dropdown">
+                    <button id="statusFilterBtn" class="filter-chip-btn" type="button" aria-haspopup="true" aria-expanded="false">Status</button>
+                    <div id="statusFilterMenu" class="multi-dropdown-menu hidden" role="menu"></div>
+                  </div>
+                  <select id="paraFilter" class="filter-chip" aria-label="Filter by PARA">
+                    <option value="">PARA</option>
+                  </select>
+                  <select id="tasksSort" class="filter-chip sort-chip" aria-label="Sort tasks">
+                    <option value="section_asc" selected>Sort: Sekcja dnia</option>
+                    <option value="do_on_asc">Sort: Do on ↑</option>
+                    <option value="do_on_desc">Sort: Do on ↓</option>
+                    <option value="para_asc">Sort: PARA</option>
+                    <option value="status_asc">Sort: Status</option>
+                  </select>
+                </div>
+              </div>
+              <section id="taskPanel" class="workspace-panel">
+                <p id="todayCaption" class="hint"></p>
+                <p id="todayEmpty" class="hint hidden">No tasks in this view.</p>
+                <div class="today-table-wrap">
+                  <table class="today-table">
+                    <thead>
+                      <tr>
+                        <th><span class="th-aa" aria-hidden="true">Aa</span> Name</th>
+                        <th>
+                          <svg class="th-icon" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.2" /><circle cx="7" cy="7" r="1.7" fill="currentColor" /></svg>
+                          Status
+                        </th>
+                        <th>
+                          <svg class="th-icon" viewBox="0 0 14 14" aria-hidden="true"><rect x="1.6" y="2.6" width="10.8" height="9.6" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.2" /><path d="M1.6 5.4h10.8M4.2 1.7v2.2M9.8 1.7v2.2" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" /></svg>
+                          Do on
+                        </th>
+                        <th>
+                          <svg class="th-icon" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.2 3.4h9.6M2.2 7h9.6M2.2 10.6h6.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" /></svg>
+                          Sekcja dnia
+                        </th>
+                        <th>
+                          <svg class="th-icon" viewBox="0 0 14 14" aria-hidden="true"><path d="M8.2 3.4 11.6 7 8.2 10.6M2.4 7h9" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                          PARA
+                        </th>
+                        <th class="th-actions"><span class="sr-only">Actions</span></th>
+                      </tr>
+                    </thead>
+                    <tbody id="todayTasksBody"></tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+          </section>
+
+          <section id="projectsToggle" class="toggle-block is-green">
+            <button type="button" class="toggle-summary" aria-expanded="false">Projects</button>
+            <div class="toggle-body hidden">
+              <div class="views-row">
+                <nav id="projectViewTabs" class="view-tabs" aria-label="Project views">
+                  <button class="view-tab" type="button" data-filter="active">
+                    <svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="4.2" r="2.1" fill="none" stroke="currentColor" stroke-width="1.2" /><path d="M3.2 11.4c.4-2.2 1.8-3.4 3.8-3.4s3.4 1.2 3.8 3.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" /></svg>
+                    Active
+                  </button>
+                  <button class="view-tab" type="button" data-filter="inactive">Inactive</button>
+                  <button class="view-tab" type="button" data-filter="someday">Someday/Maybe</button>
+                  <button class="view-tab" type="button" data-filter="done">
+                    <svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.2" /><path d="M4.4 7.1 6.3 9l3.4-4.2" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                    Done
+                  </button>
+                  <button class="view-tab is-active" type="button" data-filter="all">
+                    <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.4 3.4h9.2M2.4 7h9.2M2.4 10.6h9.2" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" /></svg>
+                    All
+                  </button>
+                </nav>
+              </div>
+              <select id="projectsFilter" class="hidden" aria-hidden="true">
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+                <option value="someday">Someday/Maybe</option>
+                <option value="done">Done</option>
+                <option value="all" selected>All</option>
+              </select>
+              <p id="projectsCaption" class="hint"></p>
+              <p id="projectsEmpty" class="hint hidden">No projects in this view.</p>
+              <div class="today-table-wrap">
+                <table class="today-table mock-table projects-table">
+                  <thead>
+                    <tr>
+                      <th><span class="th-aa" aria-hidden="true">Aa</span> Name</th>
+                      <th>Status</th>
+                      <th>Category</th>
+                      <th>Deadline</th>
+                      <th class="th-actions"><span class="sr-only">Actions</span></th>
+                    </tr>
+                  </thead>
+                  <tbody id="projectsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section id="areasToggle" class="toggle-block is-blue">
+            <button type="button" class="toggle-summary" aria-expanded="false">Areas</button>
+            <div class="toggle-body hidden">
+              <div class="views-row">
+                <nav id="areaViewTabs" class="view-tabs" aria-label="Area views">
+                  <button class="view-tab is-active" type="button" data-filter="gallery">
+                    <svg viewBox="0 0 14 14" aria-hidden="true"><rect x="1.6" y="1.6" width="4.6" height="4.6" rx="1" fill="none" stroke="currentColor" stroke-width="1.2" /><rect x="7.8" y="1.6" width="4.6" height="4.6" rx="1" fill="none" stroke="currentColor" stroke-width="1.2" /><rect x="1.6" y="7.8" width="4.6" height="4.6" rx="1" fill="none" stroke="currentColor" stroke-width="1.2" /><rect x="7.8" y="7.8" width="4.6" height="4.6" rx="1" fill="none" stroke="currentColor" stroke-width="1.2" /></svg>
+                    Gallery
+                  </button>
+                  <button class="view-tab" type="button" data-filter="list">
+                    <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.4 3.4h9.2M2.4 7h9.2M2.4 10.6h9.2" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" /></svg>
+                    List
+                  </button>
+                </nav>
+              </div>
+              <select id="areasView" class="hidden" aria-hidden="true">
+                <option value="gallery" selected>Gallery</option>
+                <option value="list">List</option>
+              </select>
+              <p id="areasCaption" class="hint"></p>
+              <p id="areasEmpty" class="hint hidden">No areas with Category Area.</p>
+              <div id="areasGallery" class="area-gallery"></div>
+              <div id="areasListWrap" class="today-table-wrap hidden">
+                <table class="today-table mock-table areas-table">
+                  <thead>
+                    <tr>
+                      <th><span class="th-aa" aria-hidden="true">Aa</span> Name</th>
+                      <th>Group</th>
+                      <th>Status</th>
+                      <th class="th-actions"><span class="sr-only">Actions</span></th>
+                    </tr>
+                  </thead>
+                  <tbody id="areasBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section id="resourcesToggle" class="toggle-block is-yellow">
+            <button type="button" class="toggle-summary" aria-expanded="false">Resources</button>
+            <div class="toggle-body hidden">
+              <p class="mock-caption">Mock data — podłączymy bazę później.</p>
+              <div class="today-table-wrap">
+                <table class="today-table mock-table">
+                  <thead>
+                    <tr>
+                      <th><span class="th-aa" aria-hidden="true">Aa</span> Name</th>
+                      <th>Type</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><div class="title-cell"><span class="page-icon mock-page yellow"></span>Atomic Habits</div></td>
+                      <td>Book</td>
+                      <td><span class="status-select token-status-progress">Reading</span></td>
+                    </tr>
+                    <tr>
+                      <td><div class="title-cell"><span class="page-icon mock-page yellow"></span>PARA method notes</div></td>
+                      <td>Article</td>
+                      <td><span class="status-select token-status-todo">To read</span></td>
+                    </tr>
+                    <tr>
+                      <td><div class="title-cell"><span class="page-icon mock-page yellow"></span>Notion API cookbook</div></td>
+                      <td>Resource</td>
+                      <td><span class="status-select token-status-todo">To read</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section id="archiveToggle" class="toggle-block is-red">
+            <button type="button" class="toggle-summary" aria-expanded="false">Archive</button>
+            <div class="toggle-body hidden">
+              <p class="mock-caption">Mock data — podłączymy bazę później.</p>
+              <div class="today-table-wrap">
+                <table class="today-table mock-table">
+                  <thead>
+                    <tr>
+                      <th><span class="th-aa" aria-hidden="true">Aa</span> Name</th>
+                      <th>Type</th>
+                      <th>Archived</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><div class="title-cell"><span class="page-icon mock-page red"></span>Stary tracker treningów</div></td>
+                      <td>Project</td>
+                      <td>October 12, 2026</td>
+                    </tr>
+                    <tr>
+                      <td><div class="title-cell"><span class="page-icon mock-page red"></span>Q3 review 2026</div></td>
+                      <td>Note</td>
+                      <td>September 30, 2026</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
         </section>
+      </div>
+
+      <section id="noteReader" class="note-reader hidden" aria-hidden="true">
+        <div class="note-reader-toolbar">
+          <button id="closeNoteReaderBtn" class="text-btn" type="button">Back to notes</button>
+          <div class="note-reader-actions">
+            <button id="editNoteBtn" class="chip-btn" type="button">Edit</button>
+            <button id="saveNoteContentBtn" class="chip-btn chip-save-btn hidden" type="button" disabled>Save</button>
+            <button id="cancelNoteEditBtn" class="chip-btn hidden" type="button">Cancel</button>
+            <a id="noteReaderNotionLink" class="chip-btn chip-link" href="#" target="_blank" rel="noreferrer">Open in Notion</a>
+          </div>
+        </div>
+        <h2 id="noteReaderTitle" class="note-page-title">Note</h2>
+        <p id="noteReaderCaption" class="hint"></p>
+        <div id="noteFormatHelp" class="hidden"></div>
+        <article id="noteReaderBody" class="note-reader-body"></article>
+        <textarea id="noteEditor" class="note-editor hidden" aria-label="Edit note content"></textarea>
       </section>
 
-      <section id="notesPanel" class="task-form hidden" aria-hidden="true">
-        <section id="notesListSection" class="today-section">
-          <div class="today-header">
-            <h2>Notes</h2>
-            <div class="tasks-controls">
-              <select id="notesFilter" class="tasks-filter" aria-label="Filter notes">
-                <option value="all">All</option>
-                <option value="today">Today</option>
-                <option value="yesterday">Yesterday</option>
-                <option value="this_week">This week</option>
-                <option value="last_week">Last week</option>
-              </select>
-              <select id="notesParaFilter" class="tasks-filter wide-filter" aria-label="Filter notes by PARA">
-                <option value="">All PARA</option>
-              </select>
-              <button id="newNoteBtn" class="chip-btn" type="button">New note</button>
-              <button id="refreshNotesBtn" class="chip-btn" type="button">Refresh</button>
-            </div>
+      <section id="projectReader" class="project-reader hidden" aria-hidden="true">
+        <div class="note-reader-toolbar">
+          <button id="closeProjectReaderBtn" class="text-btn" type="button">Back to projects</button>
+          <div class="note-reader-actions">
+            <button id="editProjectBtn" class="chip-btn" type="button" disabled>Edit</button>
+            <button id="saveProjectBtn" class="chip-btn chip-save-btn hidden" type="button" disabled>Save</button>
+            <button id="cancelProjectEditBtn" class="chip-btn hidden" type="button">Cancel</button>
+            <a id="projectReaderNotionLink" class="chip-btn chip-link" href="#" target="_blank" rel="noreferrer">Open in Notion</a>
           </div>
-          <p id="notesCaption" class="hint">Loading notes...</p>
-          <p id="notesEmpty" class="hint hidden">No notes for the selected filter.</p>
-          <div class="today-table-wrap">
-            <table class="today-table notes-table">
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>PARA</th>
-                  <th>Status</th>
-                  <th>Date Created</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody id="notesBody"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <section id="noteReader" class="note-reader hidden" aria-hidden="true">
-          <div class="today-header">
-            <h2 id="noteReaderTitle">Note</h2>
-            <div class="tasks-controls">
-              <button id="editNoteBtn" class="chip-btn" type="button">Edit</button>
-              <button id="saveNoteContentBtn" class="chip-btn chip-save-btn hidden" type="button" disabled>Save</button>
-              <button id="cancelNoteEditBtn" class="chip-btn hidden" type="button">Cancel</button>
-              <a id="noteReaderNotionLink" class="chip-btn chip-link" href="#" target="_blank" rel="noreferrer">Open in Notion</a>
-              <button id="closeNoteReaderBtn" class="chip-btn" type="button">Back</button>
-            </div>
-          </div>
-          <p id="noteReaderCaption" class="hint"></p>
-          <div id="noteFormatHelp" class="hidden"></div>
-          <article id="noteReaderBody" class="note-reader-body"></article>
-          <textarea id="noteEditor" class="note-editor hidden" aria-label="Edit note content"></textarea>
-        </section>
+        </div>
+        <div class="project-heading">
+          <span id="projectReaderIcon" class="project-page-icon"></span>
+          <h2 id="projectReaderTitle" class="note-page-title">Project</h2>
+          <input id="projectTitleInput" class="project-title-input hidden" type="text" aria-label="Project title" />
+        </div>
+        <nav id="projectReaderTabs" class="project-tabs" aria-label="Project sections"></nav>
+        <p id="projectReaderCaption" class="hint"></p>
+        <div id="projectReaderOpis"></div>
+        <div id="projectReaderList" class="hidden"></div>
       </section>
 
       <section id="settingsPanel" class="settings hidden" aria-hidden="true">
-        <div class="settings-header">
-          <h2>Settings</h2>
-        </div>
+        <p class="settings-lead">Connect this workspace to your Notion databases.</p>
 
         <label for="token">Notion API token</label>
         <input id="token" type="password" placeholder="secret_..." autocomplete="off" />
@@ -152,11 +431,17 @@
         <label for="paraDatabaseId">PARA Database ID</label>
         <input id="paraDatabaseId" type="text" placeholder="Notion PARA database id" autocomplete="off" />
 
-        <label for="notesDatabaseId">Notes Database ID</label>
-        <input id="notesDatabaseId" type="text" placeholder="Notion notes database id" autocomplete="off" />
+        <label for="notesDatabaseId">Daily Pages ID (baza lub strona)</label>
+        <input id="notesDatabaseId" type="text" placeholder="Notion URL or page/database id" autocomplete="off" />
+
+        <label for="weeklyReviewDatabaseId">Przegląd tygodniowy ID (baza lub strona)</label>
+        <input id="weeklyReviewDatabaseId" type="text" placeholder="Notion URL or page/database id" autocomplete="off" />
+
+        <label for="quarterlyReviewDatabaseId">Przegląd kwartalny ID (baza lub strona)</label>
+        <input id="quarterlyReviewDatabaseId" type="text" placeholder="Notion URL or page/database id" autocomplete="off" />
 
         <div class="settings-actions">
-          <button id="saveSettingsBtn" type="button">Save settings</button>
+          <button id="saveSettingsBtn" class="primary-btn" type="button">Save settings</button>
           <button id="testBtn" type="button">Test connection</button>
         </div>
         <p id="settingsHint" class="hint"></p>
@@ -168,7 +453,9 @@
       <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="newNoteHeading">
         <div class="modal-header">
           <h2 id="newNoteHeading">New journal note</h2>
-          <button id="closeNewNoteModalBtn" class="chip-btn" type="button">Close</button>
+          <button id="closeNewNoteModalBtn" class="ghost-icon-btn" type="button" aria-label="Close">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+          </button>
         </div>
 
         <label for="newNoteName">Name</label>
