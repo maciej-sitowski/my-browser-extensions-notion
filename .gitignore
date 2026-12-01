@@ -1,0 +1,20 @@
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.python-version
+dist/
+build/
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+.coverage
+coverage.xml
+htmlcov/
+.env
+.env.*
+
+# Local machine settings. Token lives in env or ~/.config/lazynotion/secrets.toml.
+lazynotion.toml
+.lazynotion.toml

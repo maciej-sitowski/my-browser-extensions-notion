@@ -1,4 +1,13 @@
-# Notion Connector Extension (Task Capture MVP)
+# Notion Connector
+
+Two ways to talk to the same Notion task and notes databases:
+
+1. **Browser extension** (unchanged on `master`)
+2. **`lazynotion` CLI / TUI** on this branch (Python, Textual, same stack as lazydo)
+
+---
+
+# Browser extension
 
 Current version supports:
 - task-first popup UI with one main screen and a Settings drawer,
@@ -14,12 +23,10 @@ Current version supports:
 - `background.js`: background service worker message handler.
 - `notionClient.js`: Notion API requests and mapping.
 - `storage.js`: token/database storage helpers.
-- `PRD.md`: product requirements.
-- `IMPLEMENTATION_PROMPT.md`: implementation brief for v0.2.
 
 ## 1. Prepare Notion Integration
 - In Notion, create an internal integration.
-- Copy the integration token (`secret_...`).
+- Copy the integration token (`secret_...` or `ntn_...`).
 - Copy the target database ID.
 - Share that database with the integration.
 
@@ -27,7 +34,7 @@ Current version supports:
 - Open Edge and go to: `edge://extensions`.
 - Enable Developer mode.
 - Click "Load unpacked".
-- Select this folder: `PARA_WSL/1_Projects/Notion_Browser_Extention`.
+- Select this folder.
 
 ## 3. Configure Extension
 - Open extension popup.
@@ -51,20 +58,43 @@ Current version supports:
   - `All` to show every fetched task.
 - Click `Refresh` to reload tasks from Notion.
 
-Expected:
-- Success message includes created Notion task ID and URL.
-
-Note:
-- Feedback is shown inline and as a compact toast instead of a separate result block.
-
 ## 6. Common Issues
-- Unauthorized token:
-  - Ensure token is correct and not expired/revoked.
-- Database not found:
-  - Verify both database IDs and ensure integration has access to both databases.
-- PARA dropdown not populated:
-  - Verify PARA database ID in Settings and confirm rows have title values.
-- Schema mismatch (400):
-  - Ensure database has default properties: `Name` (title), optional `Do on` (date), optional `Sekcja dnia` (select), optional `PARA` (relation).
-- API errors:
-  - Retry after a moment if rate-limited.
+- Unauthorized token: ensure token is correct and not expired/revoked.
+- Database not found: verify both database IDs and ensure integration has access.
+- PARA dropdown not populated: verify PARA database ID and title values.
+- Schema mismatch (400): tasks expect `Name`, `Do on`, `Sekcja dnia`, `PARA`, `Status`.
+
+---
+
+# lazynotion (terminal)
+
+Needs [uv](https://docs.astral.sh/uv/) and Python 3.11+. The extension files stay in place; this is an extra client.
+
+```bash
+uv sync
+cp config.example.toml lazynotion.toml   # set database IDs
+export NOTION_TOKEN="secret_..."         # or save from the Settings tab
+uv run lazynotion --mock                 # demo data, no token
+uv run lazynotion                        # live Notion
+uv run lazynotion tasks                  # Rich table, no TUI
+uv run pytest
+```
+
+Config is `lazynotion.toml` next to this repo (or `~/.config/lazynotion/config.toml`). Token is **not** written to that file: use `NOTION_TOKEN` / `LAZYNOTION_TOKEN`, or the Settings tab (writes `~/.config/lazynotion/secrets.toml`).
+
+## Keys
+
+| Key | Action |
+|---|---|
+| `1` `2` `3` | Tasks / Notes / Settings |
+| `n` | New task or note |
+| `Enter` | Edit task, or open note content |
+| `e` | Edit selected row fields |
+| `p` | Postpone task by 1 day (increments Counter) |
+| `o` | Open row in the browser |
+| `d` | Cycle date filter (today / yesterday / week / all) |
+| `c` `s` `a` `g` | Section / status / PARA / sort pickers |
+| `/` `Esc` | Title filter / close filter |
+| `r` `q` | Refresh / quit |
+
+Notes use the same markdown-ish syntax as the extension (`#`, `-`, `- [ ]`). Postpone highlighting matches the popup (yellow after 3, red after 5).

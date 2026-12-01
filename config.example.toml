@@ -1,0 +1,8 @@
+# Copy to lazynotion.toml next to this repo, or ~/.config/lazynotion/config.toml.
+# Token: NOTION_TOKEN / LAZYNOTION_TOKEN, or ~/.config/lazynotion/secrets.toml
+# Never put a token in this file if you commit it.
+
+# task_database_id = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+# para_database_id = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+# notes_database_id = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+mock = false
