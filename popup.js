@@ -3282,6 +3282,18 @@ function formatDisplayDate(value) {
   });
 }
 
+function openDatePicker(input) {
+  if (input.disabled || typeof input.showPicker !== "function") {
+    return;
+  }
+
+  try {
+    input.showPicker();
+  } catch {
+    input.focus();
+  }
+}
+
 function buildDateInput(value) {
   const wrap = document.createElement("div");
   wrap.className = "date-cell";
@@ -3300,14 +3312,14 @@ function buildDateInput(value) {
     label.classList.toggle("is-empty", !formatted);
   };
 
-  input.addEventListener("input", () => {
+  const publish = (type) => {
     syncLabel();
-    wrap.dispatchEvent(new Event("input", { bubbles: true }));
-  });
-  input.addEventListener("change", () => {
-    syncLabel();
-    wrap.dispatchEvent(new Event("change", { bubbles: true }));
-  });
+    wrap.dispatchEvent(new Event(type, { bubbles: true }));
+  };
+
+  input.addEventListener("input", () => publish("input"));
+  input.addEventListener("change", () => publish("change"));
+  wrap.addEventListener("click", () => openDatePicker(input));
 
   Object.defineProperty(wrap, "value", {
     get() {
